@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --text: #17262b; --page: #fff; --accent: #1f4e5f; }
-@media (prefers-color-scheme: dark) { :root { --text: #e3ecef; --page: #10191c; --accent: #9ccfdd; } }
+:root { color-scheme: light dark; --text: #0f0f0f; --page: #fff; --accent: #c00026; }
+@media (prefers-color-scheme: dark) { :root { --text: #f1f1f1; --page: #0f0f0f; --accent: #ff8095; } }
 body { margin: 0 auto; max-width: 38rem; padding: 2.5rem 1.25rem 4rem; color: var(--text); background: var(--page); font: 1.0625rem/1.75 system-ui, "Noto Sans Thai", sans-serif; }
 h1 { font-size: 1.9rem; line-height: 1.35; margin: 0 0 1rem; }
 h2 { font-size: 1.2rem; margin: 2rem 0 .25rem; }
@@ -7,3 +7,4 @@ p { margin: .5rem 0; }
 a { color: var(--accent); }
 h3 { font-size: 1rem; margin: 1rem 0 0; }
 ul { margin: .25rem 0; padding-left: 1.25rem; }
+.brand { display: flex; align-items: center; gap: .75rem; letter-spacing: -.02em; }
