@@ -1,0 +1,14 @@
+{
+  "name": "My Social Media Feed",
+  "short_name": "My Feed",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "minimal-ui",
+  "background_color": "#ffffff",
+  "theme_color": "#1f4e5f",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

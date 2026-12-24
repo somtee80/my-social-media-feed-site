@@ -2,29 +2,18 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>หน้าทดลอง · My Social Media Feed</title>
-<link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="test.css">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10191c" media="(prefers-color-scheme: dark)">
+<title>My Social Media Feed</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="manifest" href="./app.webmanifest">
+  <script type="module" crossorigin src="./assets/index-DEBhmFVN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C6ZawYPw.css">
 </head>
 <body>
-<h1>หน้าทดลองเว็บแอป</h1>
-<p>หน้านี้ใช้ตรวจว่าเว็บล็อกอิน อ่านข้อมูลซิงก์จากมือถือ และเล่นคลิปได้ หน้านี้อ่านอย่างเดียว ไม่แก้หรือลบข้อมูลของคุณ</p>
-<h2>1. ล็อกอิน</h2>
-<p><button id="sign-in" disabled>ล็อกอินด้วย Google</button></p>
-<p id="sign-in-result" class="result" role="status">กำลังเตรียม…</p>
-<h2>2. ข้อมูลซิงก์จากมือถือและทีวี</h2>
-<p id="drive-result" class="result" role="status">รอล็อกอิน</p>
-<h2>3. เล่นคลิป</h2>
-<p><button id="play" disabled>เปิดคลิป</button></p>
-<p id="play-result" class="result" role="status">รอล็อกอิน</p>
-<div id="player-box" hidden><div id="player"></div></div>
-<h2>4. ต่ออายุโดยไม่ต้องกดยืนยัน</h2>
-<p>ปุ่มนี้พาไปหน้า Google แล้วกลับมาเอง ใช้ดูว่าเว็บต่ออายุการล็อกอินให้อัตโนมัติได้ไหม</p>
-<p><button id="renew" disabled>ลองต่ออายุ</button></p>
-<p id="renew-result" class="result" role="status">รอล็อกอิน</p>
-<p><a href="../privacy.html">นโยบายความเป็นส่วนตัว</a></p>
-<script src="test.js?2"></script>
+<div id="root"></div>
 </body>
 </html>
