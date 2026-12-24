@@ -1,5 +1,5 @@
 // Proves sign-in, reading the app's synced data and playback in a browser. It only ever reads.
-const CLIENT_ID = "";
+const CLIENT_ID = "727841200186-dsg7ov9g78h176lesq9r147qcsqs6mgt.apps.googleusercontent.com";
 const YOUTUBE = "https://www.googleapis.com/auth/youtube.readonly";
 const DRIVE = "https://www.googleapis.com/auth/drive.appdata";
 const PAGE = location.origin + location.pathname;
