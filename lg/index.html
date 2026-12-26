@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<title>MyTube: ทดสอบทีวี LG</title>
+<!-- Only old JavaScript and CSS here, because the browser of an older TV knows no other. -->
+<style>
+body { margin: 0; padding: 24px 32px; background: #0f0f0f; color: #fff; font: 22px/1.5 sans-serif; }
+h1 { margin: 0 0 16px; font-size: 30px; }
+#left { float: left; width: 58%; }
+#frame { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+#frame iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+#right { margin-left: 61%; }
+button { margin: 16px 12px 0 0; padding: 10px 24px; border: 3px solid transparent; border-radius: 30px; background: #333; color: #fff; font: inherit; }
+button:focus { border-color: #fff; background: #c00; outline: 0; }
+p { margin: 0 0 8px; }
+b { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>MyTube: ทดสอบทีวี LG</h1>
+<div id="left">
+  <div id="frame"><div id="player"></div></div>
+  <button id="play">เล่น</button><button id="pause">หยุด</button><button id="skip">ข้าม 10 วินาที</button>
+</div>
+<div id="right">
+  <p>1. กดปุ่ม "เล่น" แล้วดูว่ามีภาพและเสียงไหม</p>
+  <p>2. กดลูกศรซ้าย ขวา และ OK บนรีโมต</p>
+  <p>3. ถ่ายรูปหน้านี้ส่งมา</p>
+  <p><br>คลิป: <b id="state">กำลังเปิดตัวเล่น</b></p>
+  <p>เล่นถึง: <b id="time">0</b> วินาที</p>
+  <p>ความละเอียด: <b id="quality">-</b></p>
+  <p>ปุ่มที่กด: <b id="keys">-</b></p>
+  <p>ติดต่อ Google: <b id="google">-</b></p>
+  <p>เก็บข้อมูล: <b id="storage">-</b></p>
+  <p>จอ: <b id="screen">-</b></p>
+  <p>รุ่น: <b id="engine">-</b></p>
+</div>
+<script>
+var player = null, keys = [], names = { '-1': 'ยังไม่เริ่ม', '0': 'จบแล้ว', '1': 'กำลังเล่น', '2': 'หยุดอยู่', '3': 'กำลังโหลด', '5': 'พร้อมเล่น' };
+var buttons = document.getElementsByTagName('button');
+function show(id, text) { document.getElementById(id).textContent = text; }
+
+show('screen', innerWidth + ' x ' + innerHeight + ' (x' + (window.devicePixelRatio || 1) + ')');
+show('engine', (/(Web0S|webOS)[^;)]*/i.exec(navigator.userAgent) || ['ไม่ใช่ LG'])[0] + ', ' + (/Chrome\/\d+/.exec(navigator.userAgent) || ['ไม่พบ Chrome'])[0]);
+try {
+  localStorage.setItem('lg-test', 'yes');
+  show('storage', localStorage.getItem('lg-test') === 'yes' ? 'ได้' : 'ไม่ได้');
+  localStorage.removeItem('lg-test');
+} catch (e) { show('storage', 'ไม่ได้'); }
+
+// Google answers this with an error, which is enough: the page may talk to it.
+var request = new XMLHttpRequest();
+request.onload = function () { show('google', 'ได้'); };
+request.onerror = function () { show('google', 'ไม่ได้'); };
+request.open('POST', 'https://oauth2.googleapis.com/token');
+request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+request.send('grant_type=test');
+
+function onYouTubeIframeAPIReady() {
+  new YT.Player('player', {
+    videoId: 'M7lc1UVf-VE',
+    playerVars: { controls: 0, playsinline: 1, rel: 0 },
+    events: {
+      onReady: function (event) { player = event.target; show('state', 'พร้อมเล่น'); },
+      onStateChange: function (event) { show('state', names[event.data] || event.data); },
+      onError: function (event) { show('state', 'เล่นไม่ได้ (รหัส ' + event.data + ')'); }
+    }
+  });
+}
+setInterval(function () {
+  if (!player) return;
+  show('time', Math.floor(player.getCurrentTime() || 0));
+  show('quality', player.getPlaybackQuality() || '-');
+}, 500);
+
+document.getElementById('play').onclick = function () { if (player) player.playVideo(); };
+document.getElementById('pause').onclick = function () { if (player) player.pauseVideo(); };
+document.getElementById('skip').onclick = function () { if (player) player.seekTo(player.getCurrentTime() + 10, true); };
+document.onkeydown = function (event) {
+  keys = keys.concat(event.keyCode).slice(-6);
+  show('keys', keys.join(' '));
+  var by = event.keyCode === 37 ? -1 : event.keyCode === 39 ? 1 : 0;
+  if (!by) return;
+  for (var i = 0; i < buttons.length; i++) {
+    if (buttons[i] === document.activeElement) break;
+  }
+  buttons[i === buttons.length ? 0 : Math.max(0, Math.min(buttons.length - 1, i + by))].focus();
+  event.preventDefault();
+};
+buttons[0].focus();
+var api = document.createElement('script');
+api.src = 'https://www.youtube.com/iframe_api';
+api.onerror = function () { show('state', 'เปิดตัวเล่นของ YouTube ไม่ได้'); };
+document.body.appendChild(api);
+</script>
+</body>
+</html>
