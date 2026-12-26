@@ -16,6 +16,8 @@ h1 { margin: 0 0 16px; font-size: 30px; }
 button { margin: 16px 12px 0 0; padding: 10px 24px; border: 3px solid transparent; border-radius: 30px; background: #333; color: #fff; font: inherit; }
 button:focus { border-color: #fff; background: #c00; outline: 0; }
 p { margin: 0 0 8px; }
+#told { margin-top: 20px; }
+#code { font-size: 44px; font-weight: bold; letter-spacing: 3px; }
 b { font-weight: bold; }
 </style>
 </head>
@@ -23,12 +25,13 @@ b { font-weight: bold; }
 <h1>MyTube: ทดสอบทีวี LG</h1>
 <div id="left">
   <div id="frame"><div id="player"></div></div>
-  <button id="play">เล่น</button><button id="pause">หยุด</button><button id="skip">ข้าม 10 วินาที</button>
+  <button id="play">เล่น</button><button id="pause">หยุด</button><button id="skip">ข้าม 10 วินาที</button><button id="sign-in">ลองล็อกอิน</button>
+  <p id="told">กด "ลองล็อกอิน" เพื่อทดสอบบัญชี Google บนทีวีนี้ หน้านี้ไม่เก็บบัญชีของคุณ</p>
+  <p id="code"></p>
 </div>
 <div id="right">
-  <p>1. กดปุ่ม "เล่น" แล้วดูว่ามีภาพและเสียงไหม</p>
-  <p>2. กดลูกศรซ้าย ขวา และ OK บนรีโมต</p>
-  <p>3. ถ่ายรูปหน้านี้ส่งมา</p>
+  <p>1. กดปุ่ม "ลองล็อกอิน" แล้วทำตามที่บอกใต้ปุ่ม</p>
+  <p>2. ถ่ายรูปหน้านี้ส่งมา</p>
   <p><br>คลิป: <b id="state">กำลังเปิดตัวเล่น</b></p>
   <p>เล่นถึง: <b id="time">0</b> วินาที</p>
   <p>ความละเอียด: <b id="quality">-</b></p>
@@ -90,7 +93,103 @@ document.onkeydown = function (event) {
   buttons[i === buttons.length ? 0 : Math.max(0, Math.min(buttons.length - 1, i + by))].focus();
   event.preventDefault();
 };
-buttons[0].focus();
+
+// Signs in twice: here on the TV once, to find the key that the other TV keeps in the hidden Drive folder of the
+// account, and with that key by a code on the phone, which is the kind that lasts. Nothing of it is kept.
+var CLIENT_ID = '727841200186-dsg7ov9g78h176lesq9r147qcsqs6mgt.apps.googleusercontent.com';
+var SCOPES = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/drive.appdata';
+var CODE_SCOPES = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/drive.file';
+var client = null, asking = null;
+
+function ask(method, url, token, form, done) {
+  var request = new XMLHttpRequest();
+  request.onload = function () {
+    var answer = {};
+    try { answer = JSON.parse(request.responseText); } catch (e) {}
+    done(answer, request.status);
+  };
+  request.onerror = function () { done({}, 0); };
+  request.open(method, url);
+  if (token) request.setRequestHeader('Authorization', 'Bearer ' + token);
+  if (form) request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  var parts = [];
+  for (var name in form || {}) parts.push(name + '=' + encodeURIComponent(form[name]));
+  request.send(form ? parts.join('&') : null);
+}
+
+function tell(text, code) {
+  show('told', text);
+  show('code', code || '');
+}
+
+function why(answer, status) {
+  var error = answer.error || {};
+  return ' (' + (typeof error === 'string' ? error : error.status || status) + ')';
+}
+
+function prepareSignIn() {
+  var script = document.createElement('script');
+  script.src = 'https://accounts.google.com/gsi/client';
+  script.onerror = function () { tell('เปิดส่วนล็อกอินของ Google ไม่ได้'); };
+  script.onload = function () {
+    try {
+      client = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: function (answer) {
+          if (answer.error) tell('Google ไม่ให้ล็อกอิน (' + answer.error + ')');
+          else findKey(answer.access_token);
+        },
+        error_callback: function (error) { tell('ล็อกอินไม่สำเร็จ (' + error.type + ')'); }
+      });
+    } catch (e) { tell('ส่วนล็อกอินของ Google ใช้บนทีวีนี้ไม่ได้ (' + e.message + ')'); }
+  };
+  document.body.appendChild(script);
+}
+
+function findKey(token) {
+  tell('ขั้นที่ 1 ผ่าน ล็อกอินบนทีวีได้ กำลังหากุญแจของทีวี');
+  var files = 'https://www.googleapis.com/drive/v3/files';
+  ask('GET', files + '?spaces=appDataFolder&fields=files(id)&q=' + encodeURIComponent("name = 'tv-key.json'"), token, null, function (answer, status) {
+    if (!answer.files) return tell('ขั้นที่ 1 ผ่าน แต่อ่าน Google Drive ไม่ได้' + why(answer, status));
+    if (!answer.files.length) return tell('ขั้นที่ 1 ผ่าน แต่บัญชีนี้ไม่มีกุญแจของทีวีเก็บไว้');
+    ask('GET', files + '/' + answer.files[0].id + '?alt=media', token, null, function (key, status) {
+      if (!key.id || !key.secret) return tell('ขั้นที่ 1 ผ่าน แต่อ่านกุญแจของทีวีไม่ได้' + why(key, status));
+      askForCode(key);
+    });
+  });
+}
+
+function askForCode(key) {
+  ask('POST', 'https://oauth2.googleapis.com/device/code', null, { client_id: key.id, scope: CODE_SCOPES }, function (answer, status) {
+    if (!answer.user_code) return tell('ขั้นที่ 2 ผ่าน แต่ขอรหัสไม่ได้' + why(answer, status));
+    tell('ขั้นที่ 2 ผ่าน เปิด google.com/device บนมือถือ แล้วใส่รหัสนี้', answer.user_code);
+    wait(key, answer.device_code, answer.interval || 5);
+  });
+}
+
+function wait(key, code, seconds) {
+  clearTimeout(asking);
+  asking = setTimeout(function () {
+    ask('POST', 'https://oauth2.googleapis.com/token', null, {
+      client_id: key.id, client_secret: key.secret, device_code: code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
+    }, function (answer, status) {
+      if (answer.refresh_token) return tell('ผ่านทุกขั้น ล็อกอินบนทีวีนี้แบบอยู่ยาวได้');
+      if (answer.error === 'slow_down') return wait(key, code, seconds + 5);
+      if (answer.error === 'authorization_pending' || !status) return wait(key, code, seconds);
+      tell('ขั้นที่ 3 ไม่ผ่าน' + why(answer, status));
+    });
+  }, seconds * 1000);
+}
+
+document.getElementById('sign-in').onclick = function () {
+  if (!client) return tell('ส่วนล็อกอินของ Google ยังไม่พร้อม รอสักครู่แล้วกดอีกครั้ง');
+  clearTimeout(asking);
+  tell('ทำตามหน้าต่างของ Google บนทีวี');
+  client.requestAccessToken();
+};
+prepareSignIn();
+document.getElementById('sign-in').focus();
 var api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
 api.onerror = function () { show('state', 'เปิดตัวเล่นของ YouTube ไม่ได้'); };
